@@ -7,7 +7,7 @@ My site for development work: an octopus with a project in each arm.
 | To change | Edit |
 |---|---|
 | A project's text, links or pictures | its file in `src/content/projects/` |
-| Email, city, LinkedIn, Discord, your story | `src/data/site.ts` (anything left out doesn't appear) |
+| Email, city, LinkedIn, Discord, what you want to build next, your story | `src/data/site.ts` (anything left out doesn't appear) |
 | The headline and home page text | `src/pages/index.astro` |
 | Colours and fonts | the top of `src/styles/global.css` |
 

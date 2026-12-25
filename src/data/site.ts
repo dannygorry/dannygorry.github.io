@@ -7,6 +7,8 @@ type Site = {
   discord?: string;
   city?: string;
   openTo?: string;
+  /** What you want to build next. */
+  next?: string;
   /** How you got into building software, added to the About section. */
   story?: string;
 };
@@ -17,4 +19,5 @@ export const site: Site = {
   github: 'https://github.com/dannygorry',
   email: 'forklerecipes@gmail.com',
   discord: '.gordox',
+  next: 'Apps and tools written in Rust',
 };

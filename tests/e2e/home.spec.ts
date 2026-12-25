@@ -21,3 +21,10 @@ test('the Discord username is shown as text to copy', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#contact')).toContainText(`I’m ‘${site.discord}’ on Discord`);
 });
+
+test('the About section shows every detail filled in', async ({ page }) => {
+  await page.goto('/');
+  const about = page.locator('#about');
+  await expect(about.getByRole('heading')).toBeVisible();
+  for (const detail of [site.city, site.openTo, site.next, site.story]) if (detail) await expect(about).toContainText(detail);
+});
