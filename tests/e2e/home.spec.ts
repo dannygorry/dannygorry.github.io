@@ -12,6 +12,12 @@ test('every project is linked with JavaScript off', async ({ browser }) => {
 test('contact links are exactly the ones filled in', async ({ page }) => {
   await page.goto('/');
   const links = await page.locator('#contact a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-  const filledIn = [site.email && `mailto:${site.email}`, site.github, site.linkedin, site.discord].filter(Boolean);
+  const filledIn = [site.email && `mailto:${site.email}`, site.github, site.linkedin].filter(Boolean);
   expect(links).toEqual(filledIn);
+});
+
+test('the Discord username is shown as text to copy', async ({ page }) => {
+  test.skip(!site.discord, 'no Discord username filled in');
+  await page.goto('/');
+  await expect(page.locator('#contact')).toContainText(`I'm ${site.discord} on Discord`);
 });
