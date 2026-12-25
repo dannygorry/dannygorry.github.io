@@ -1,0 +1,111 @@
+---
+import { Image } from 'astro:assets';
+import octopus from '../assets/octopus/octopus.webp';
+import type { Arm } from '../lib/arms';
+
+type Props = { arms: Arm[] };
+const { arms } = Astro.props;
+const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+const free = arms.filter((arm) => arm.kind === 'free').length;
+const holding = arms.length - free;
+const alt = `An octopus holding ${words[holding]} project${holding === 1 ? '' : 's'}${free ? `, with ${words[free]} arm${free === 1 ? '' : 's'} free` : ''}`;
+---
+
+<div class="stage" data-stage>
+  <Image
+    src={octopus}
+    alt={alt}
+    widths={[627, 940, 1254]}
+    sizes="(min-width: 1440px) 680px, (min-width: 800px) 50vw, 80vw"
+    loading="eager"
+    fetchpriority="high"
+    data-picture
+  />
+  <canvas data-canvas aria-hidden="true"></canvas>
+  {
+    arms.map((arm) => (
+      <button type="button" data-arm={arm.arm} aria-pressed="false" style={`left: ${arm.x}%; top: ${arm.y}%`} hidden>
+        {arm.label}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import { startOctopus } from '../scripts/octopus';
+  import { startTentacles } from '../scripts/tentacles';
+
+  const stage = document.querySelector<HTMLElement>('[data-stage]');
+  const panel = document.querySelector<HTMLElement>('[data-panel]');
+  const picture = stage?.querySelector<HTMLImageElement>('[data-picture]');
+  const canvas = stage?.querySelector<HTMLCanvasElement>('[data-canvas]');
+  if (stage && panel) startOctopus(stage, panel);
+  if (stage && picture && canvas) startTentacles(stage, picture, canvas);
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    flex: 1.75 1 340px;
+    min-width: 0;
+    aspect-ratio: 1000 / 900;
+  }
+
+  /* The position is repeated in tentacles.ts, which draws over the picture. */
+  img {
+    position: absolute;
+    top: 0;
+    left: 7%;
+    width: 86%;
+    height: auto;
+  }
+
+  canvas {
+    position: absolute;
+    top: -3%;
+    left: -3%;
+    width: 106%;
+    height: 106%;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .stage[data-live] img {
+    opacity: 0;
+  }
+
+  .stage[data-live] canvas {
+    visibility: visible;
+  }
+
+  button {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    min-height: 44px;
+    padding: 6px clamp(8px, 1vw, 16px);
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 700 clamp(17px, 1.9vw, 27px) / 1.1 var(--display);
+    white-space: nowrap;
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+
+  button:hover {
+    color: var(--link-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+  }
+
+  button:focus-visible {
+    outline-color: var(--ink);
+  }
+</style>

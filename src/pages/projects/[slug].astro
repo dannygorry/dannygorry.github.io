@@ -1,0 +1,184 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Reach from '../../components/Reach.astro';
+import Base from '../../layouts/Base.astro';
+import { nextOf } from '../../lib/projects';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects');
+  const all = entries.map((entry) => ({ slug: entry.id, name: entry.data.name, order: entry.data.order }));
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry, next: nextOf(all, entry.id) } }));
+}
+
+const { entry, next } = Astro.props;
+const project = entry.data;
+const { main, second, detail } = project.shots;
+const { Content } = await render(entry);
+const facts = [
+  ['Kind', project.kind],
+  ['Built with', project.builtWith],
+  ['Runs on', project.runsOn],
+  ['Status', project.status],
+].filter((fact): fact is [string, string] => Boolean(fact[1]));
+---
+
+<Base title={`${project.name} | ${site.name}`} description={project.summary} image={main.src}>
+  <main id="main">
+    <section class="intro wrap">
+      <h1>{project.name}</h1>
+      <div class="lead">
+        <p>{project.summary}</p>
+        <p class="actions">
+          {project.links.map((link, i) => <a class={i === 0 ? 'button' : 'tap'} href={link.url}>{link.label}</a>)}
+        </p>
+      </div>
+    </section>
+
+    <Reach>
+      <Image
+        class="main-shot"
+        src={main.src}
+        alt={main.alt}
+        widths={[480, 800, 1280, 2000]}
+        sizes="(min-width: 1960px) 1760px, 90vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </Reach>
+
+    <section class="story wrap">
+      <div class="prose"><Content /></div>
+      <dl class="facts">
+        {facts.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
+      </dl>
+    </section>
+
+    {
+      (second || detail) && (
+        <section class="more wrap" aria-label="More screenshots">
+          {second && (
+            <Image class="second" src={second.src} alt={second.alt} widths={[480, 800, 1280, 2000]} sizes={detail ? '(min-width: 800px) 57vw, 90vw' : '(min-width: 1440px) 1280px, 90vw'} />
+          )}
+          {detail && <Image class="detail" src={detail.src} alt={detail.alt} widths={[480, 780]} sizes="(min-width: 800px) 35vw, 90vw" />}
+        </section>
+      )
+    }
+  </main>
+
+  <footer class="violet">
+    <div class="wrap band">
+      <div class="next">
+        <p>In the next arm</p>
+        <a class="huge" href={`/projects/${next.slug}/`}>{next.name}</a>
+      </div>
+      <a class="tap" href="/#work">Back to all projects</a>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 28px 80px;
+    padding-block: clamp(48px, 6vw, 88px) clamp(48px, 5vw, 72px);
+  }
+
+  h1 {
+    flex: 1.3 1 320px;
+    min-width: 0;
+    font-size: clamp(76px, 12vw, 176px);
+    line-height: 0.8;
+    letter-spacing: -0.025em;
+  }
+
+  .lead {
+    flex: 1 1 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+    font-size: 22px;
+    line-height: 1.4;
+  }
+
+  .actions {
+    font-size: 18px;
+  }
+
+  .main-shot,
+  .second {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .story {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 56px 80px;
+    padding-block: clamp(72px, 8vw, 120px);
+    font-size: 20px;
+  }
+
+  .prose {
+    flex: 1.5 1 320px;
+    min-width: 0;
+  }
+
+  .prose :global(h2) {
+    margin-bottom: 16px;
+    font-size: clamp(42px, 4.6vw, 66px);
+    line-height: 0.9;
+  }
+
+  .prose :global(p) {
+    max-width: 34em;
+  }
+
+  .prose :global(p + h2) {
+    margin-top: 56px;
+  }
+
+  .facts {
+    flex: 1 1 260px;
+  }
+
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 32px 40px;
+    padding-bottom: clamp(72px, 8vw, 120px);
+  }
+
+  .second {
+    flex: 1.6 1 320px;
+    min-width: 0;
+  }
+
+  .detail {
+    flex: 1 1 280px;
+    min-width: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .next {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    font-size: 21px;
+  }
+
+  .next a {
+    text-decoration: none;
+  }
+</style>

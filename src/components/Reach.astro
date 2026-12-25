@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import left from '../assets/octopus/reach-left.webp';
+import right from '../assets/octopus/reach-right.webp';
+
+const sizes = '(min-width: 1960px) 30vw, 24vw';
+---
+
+{/* Two arms reach in from the edges of the page and hold on to the picture inside. */}
+<div class="reach">
+  <div class="held"><slot /></div>
+  <div data-reach>
+    <Image class="left" src={left} alt="" widths={[200, 512]} sizes={sizes} />
+    <Image class="right" src={right} alt="" widths={[200, 554]} sizes={sizes} />
+  </div>
+</div>
+
+<style>
+  .reach {
+    container-type: inline-size;
+    position: relative;
+    overflow-x: clip;
+  }
+
+  .held,
+  [data-reach] {
+    --width: min(100cqw - 2 * var(--gutter), 1760px);
+    /* From the edge of the page to a little way over the picture */
+    --arm: calc((100cqw - var(--width)) / 2 + var(--width) * 0.12);
+  }
+
+  .held {
+    width: var(--width);
+    margin-inline: auto;
+  }
+
+  [data-reach] img {
+    position: absolute;
+    width: var(--arm);
+    height: auto;
+    max-width: none;
+    pointer-events: none;
+  }
+
+  .left {
+    bottom: -11%;
+    left: 0;
+  }
+
+  .right {
+    top: -9%;
+    right: 0;
+  }
+
+  /* Past this the arms would be bigger than the picture they hold. */
+  @media (min-width: 2700px) {
+    [data-reach] {
+      display: none;
+    }
+  }
+</style>

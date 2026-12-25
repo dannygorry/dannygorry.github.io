@@ -1,0 +1,184 @@
+@import '@fontsource-variable/truculenta/opsz.css';
+@import '@fontsource-variable/instrument-sans/wght.css';
+
+:root {
+  --ground: #bccbdc;
+  --ink: #1b1e28;
+  --paper: #eef2f7;
+  --violet: #5a45a8;
+  --lilac: #cbbdf8;
+  --link-on-dark: #b9a7f5;
+  --slate: #4a5672;
+  --link-hover: #33457a;
+  --display: 'Truculenta Variable', 'Arial Narrow', sans-serif;
+  --text: 'Instrument Sans Variable', system-ui, sans-serif;
+  --gutter: clamp(20px, 5vw, 80px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ground);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 18px/1.5 var(--text);
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+}
+
+a:hover {
+  color: var(--link-hover);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+.wrap {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Bands with a dark background */
+.dark {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.violet {
+  background: var(--violet);
+  color: var(--paper);
+}
+
+.dark a:not(.button):hover,
+.violet a:not(.button):hover {
+  color: var(--lilac);
+}
+
+.button {
+  display: inline-block;
+  padding: 13px 26px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--link-hover);
+  color: var(--paper);
+}
+
+.violet .button {
+  background: var(--lilac);
+  color: var(--ink);
+}
+
+.violet .button:hover {
+  background: var(--paper);
+}
+
+/* Read out by screen readers, never seen */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A text link that is comfortable to tap */
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+}
+
+.huge {
+  font: 800 clamp(72px, 10vw, 148px) / 0.8 var(--display);
+  letter-spacing: -0.025em;
+}
+
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 36px 64px;
+  padding-block: 88px 72px;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation: none !important;
+  }
+}

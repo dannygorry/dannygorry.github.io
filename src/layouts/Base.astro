@@ -1,0 +1,92 @@
+---
+import { getImage } from 'astro:assets';
+import '../styles/global.css';
+import displayFont from '@fontsource-variable/truculenta/files/truculenta-latin-opsz-normal.woff2?url';
+import textFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import { site } from '../data/site';
+
+type Props = { title: string; description: string; image?: ImageMetadata };
+const { title, description, image } = Astro.props;
+
+const address = new URL(Astro.url.pathname, Astro.site);
+const preview = image ? (await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src : '/og.png';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={address} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#bccbdc" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={new URL(preview, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip button" href="#main">Skip to the content</a>
+    <header class="wrap">
+      <a class="name" href="/">{site.name}</a>
+      <nav aria-label="Main">
+        <a href="/#work">Work</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </header>
+    <slot />
+  </body>
+</html>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 20px;
+    padding-block: 18px 0;
+  }
+
+  .name,
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .name {
+    font: 800 28px/1 var(--display);
+  }
+
+  nav {
+    display: flex;
+    gap: clamp(16px, 5vw, 32px);
+    font-weight: 600;
+  }
+
+  .skip {
+    position: absolute;
+    z-index: 10;
+    top: 8px;
+    left: 8px;
+    transform: translateY(-200%);
+  }
+
+  .skip:focus {
+    transform: none;
+  }
+</style>

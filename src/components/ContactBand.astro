@@ -1,0 +1,52 @@
+---
+import { site } from '../data/site';
+
+const email = site.email && { label: 'Email me', url: `mailto:${site.email}` };
+const others = [
+  { label: 'GitHub', url: site.github },
+  site.linkedin && { label: 'LinkedIn', url: site.linkedin },
+  site.discord && { label: 'Discord', url: site.discord },
+].filter((link) => Boolean(link)) as { label: string; url: string }[];
+
+// Without an email address, GitHub takes the main button.
+const [main, ...rest] = email ? [email, ...others] : others;
+---
+
+<footer id="contact" class="violet">
+  <div class="wrap band">
+    <div class="ask">
+      <h2 class="huge">I have an arm free</h2>
+      <p>Write to me about a project, a bug or a job.</p>
+    </div>
+    <div class="ways">
+      <a class="button" href={main.url}>{main.label}</a>
+      {
+        rest.length > 0 && (
+          <div class="actions">
+            {rest.map((link) => (
+              <a class="tap" href={link.url}>
+                {link.label}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ask {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 21px;
+  }
+
+  .ways {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+</style>

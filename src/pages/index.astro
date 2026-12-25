@@ -1,0 +1,289 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import ContactBand from '../components/ContactBand.astro';
+import Octopus from '../components/Octopus.astro';
+import { site } from '../data/site';
+import Base from '../layouts/Base.astro';
+import { fillArms } from '../lib/arms';
+import { inOrder } from '../lib/projects';
+
+const projects = inOrder((await getCollection('projects')).map((entry) => ({ slug: entry.id, ...entry.data })));
+const featured = projects.filter((project) => project.featured);
+const others = projects.filter((project) => !project.featured);
+
+const arms = fillArms(projects);
+const views = arms.map((arm) => {
+  const project = arm.kind === 'project' && projects.find((p) => p.slug === arm.slug);
+  return project
+    ? { arm: arm.arm, name: project.name, kind: project.kind, text: project.summary, url: `/projects/${project.slug}/`, action: 'Open project' }
+    : {
+        arm: arm.arm,
+        name: 'Free arm',
+        kind: 'Could be yours',
+        text: 'Nothing in this one yet. Write to me about a project, a bug or a job.',
+        url: '#contact',
+        action: 'Get in touch',
+      };
+});
+
+const intro = 'I build phone apps, websites and tools for games, usually several at once.';
+const facts = [
+  ['Based in', site.city],
+  ['Works with', 'TypeScript, Python and Lua'],
+  ['Open to', site.openTo],
+].filter((fact): fact is [string, string] => Boolean(fact[1]));
+---
+
+<Base title={`${site.name} | Apps, websites and tools for games`} description={intro}>
+  <main id="main">
+    <section class="wrap hero">
+      <div class="panel" data-panel aria-live="polite">
+        <div class="view start" data-view="start">
+          <h1>One developer, eight arms</h1>
+          <p>{intro} <span data-pick hidden>Pick one to see what it is.</span></p>
+        </div>
+        {
+          views.map((view) => (
+            <div class="view" data-view={view.arm} data-off>
+              <h2>{view.name}</h2>
+              <p class="kind">{view.kind}</p>
+              <p>{view.text}</p>
+              <div class="actions">
+                <a class="button" href={view.url}>
+                  {view.action}
+                </a>
+                <button type="button" class="drop tap" data-drop>
+                  Put it down
+                </button>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <Octopus arms={arms} />
+    </section>
+
+    <section id="work" class="dark">
+      <div class="wrap work">
+        <h2 class="title">What I'm holding on to</h2>
+        <div class="row featured">
+          {
+            featured.map((project, i) => {
+              // The first is wide; any others show their square picture beside it.
+              const shot = i === 0 ? project.shots.main : (project.shots.detail ?? project.shots.main);
+              return (
+                <article class:list={[i === 0 ? 'wide' : 'square']}>
+                  <Image src={shot.src} alt={shot.alt} widths={[480, 780, 1280]} sizes="(min-width: 800px) 55vw, 90vw" />
+                  <h3>{project.name}</h3>
+                  <p>{project.oneLine}</p>
+                  <a class="tap" href={`/projects/${project.slug}/`}>
+                    Read how it was built<span class="sr-only">: {project.name}</span>
+                  </a>
+                </article>
+              );
+            })
+          }
+        </div>
+        <div class="row">
+          {
+            others.map((project) => (
+              <article>
+                <h3>{project.name}</h3>
+                <p>{project.oneLine}</p>
+                <a class="tap" href={`/projects/${project.slug}/`}>
+                  Read how it was built<span class="sr-only">: {project.name}</span>
+                </a>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="wrap about">
+      <div class="me">
+        <h2 class="title">Two arms, actually</h2>
+        <p>I make phone apps, websites and tools for the games I play.{site.story && ` ${site.story}`}</p>
+      </div>
+      <dl class="facts">
+        {facts.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
+      </dl>
+    </section>
+  </main>
+  <ContactBand />
+</Base>
+
+<style>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px 32px;
+    padding-bottom: 56px;
+  }
+
+  /* Every view shares one grid cell, so the octopus never jumps when the text changes. */
+  .panel {
+    flex: 1 1 320px;
+    display: grid;
+    align-items: center;
+    min-width: 0;
+    scroll-margin-top: 16px;
+  }
+
+  .view {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    min-width: 0;
+    font-size: 21px;
+    line-height: 1.4;
+  }
+
+  .view[data-off] {
+    visibility: hidden;
+  }
+
+  .view p {
+    max-width: 24em;
+  }
+
+  .view h2 {
+    font-size: clamp(64px, 8vw, 116px);
+    line-height: 0.82;
+    letter-spacing: -0.025em;
+  }
+
+  .view .kind {
+    font-weight: 600;
+  }
+
+  .view .actions {
+    font-size: 18px;
+  }
+
+  .start {
+    gap: 24px;
+    font-size: 22px;
+  }
+
+  .drop {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+  }
+
+  h1 {
+    font-size: clamp(72px, 9.4vw, 138px);
+    line-height: 0.8;
+    letter-spacing: -0.025em;
+  }
+
+  @media (max-width: 800px) {
+    .hero {
+      padding-top: 32px;
+    }
+
+    .panel {
+      align-items: start;
+    }
+
+    /* Two lines on a phone */
+    h1 {
+      font-size: clamp(56px, 18vw, 75px);
+    }
+  }
+
+  .title {
+    font-size: clamp(52px, 6.4vw, 94px);
+    line-height: 0.85;
+  }
+
+  .work {
+    padding-block: 104px 120px;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 48px 40px;
+    margin-top: 80px;
+  }
+
+  .row.featured {
+    gap: 56px 40px;
+    margin-top: 48px;
+  }
+
+  article {
+    flex: 1 1 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  article h3 {
+    font: 700 38px/1 var(--display);
+  }
+
+  article a {
+    color: var(--link-on-dark);
+  }
+
+  article img {
+    width: 100%;
+    height: auto;
+    margin-bottom: 12px;
+    object-fit: cover;
+  }
+
+  .wide {
+    flex: 1.6 1 330px;
+  }
+
+  .wide img {
+    aspect-ratio: 16 / 10;
+  }
+
+  .square {
+    flex: 1 1 300px;
+  }
+
+  .square img {
+    aspect-ratio: 1;
+  }
+
+  .about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 96px;
+    padding-block: 104px;
+  }
+
+  .me {
+    flex: 1.6 1 330px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+    font-size: 22px;
+  }
+
+  .me p {
+    max-width: 31em;
+  }
+
+  .about .facts {
+    flex: 1 1 260px;
+  }
+</style>
