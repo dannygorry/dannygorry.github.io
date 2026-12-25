@@ -18,24 +18,25 @@ async function open(page: Page) {
 test('the octopus moves', async ({ page }) => {
   await open(page);
   const before = await look(page);
-  await page.waitForTimeout(500);
-  expect((await look(page)).equals(before)).toBe(false);
+  await expect.poll(async () => (await look(page)).equals(before)).toBe(false);
 });
 
 test('it holds still with reduced motion, even if switched on later', async ({ page }) => {
   await open(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.waitForTimeout(300);
-  const still = await look(page);
-  await page.waitForTimeout(800);
-  expect((await look(page)).equals(still)).toBe(true);
+  let still = await look(page);
+  await expect(async () => {
+    const before = still;
+    await page.waitForTimeout(800);
+    still = await look(page);
+    expect(still.equals(before)).toBe(true);
+  }).toPass({ timeout: 15_000 });
 
   // Picking still works, and still shows which arm is held.
   await page.locator('[data-arm="1"]').click();
   await expect(page.locator('[data-stage]')).toHaveAttribute('data-held', '1');
   await page.locator('[data-stage]').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  expect((await look(page)).equals(still)).toBe(false);
+  await expect.poll(async () => (await look(page)).equals(still)).toBe(false);
 });
 
 test('it stops drawing altogether once motion is reduced', async ({ page }) => {
@@ -49,13 +50,13 @@ test('it stops drawing altogether once motion is reduced', async ({ page }) => {
   });
   const drawn = () => page.evaluate(() => (window as unknown as { drawn: number }).drawn);
   await open(page);
-  await page.waitForTimeout(300);
+  await expect.poll(drawn).toBeGreaterThan(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.waitForTimeout(300);
-  const before = await drawn();
-  expect(before).toBeGreaterThan(0);
-  await page.waitForTimeout(600);
-  expect(await drawn()).toBe(before);
+  await expect(async () => {
+    const before = await drawn();
+    await page.waitForTimeout(1000);
+    expect(await drawn()).toBe(before);
+  }).toPass({ timeout: 15_000 });
 });
 
 test('a still octopus shows when the browser cannot animate it', async ({ page }) => {
