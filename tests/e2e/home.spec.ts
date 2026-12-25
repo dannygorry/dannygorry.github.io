@@ -19,5 +19,5 @@ test('contact links are exactly the ones filled in', async ({ page }) => {
 test('the Discord username is shown as text to copy', async ({ page }) => {
   test.skip(!site.discord, 'no Discord username filled in');
   await page.goto('/');
-  await expect(page.locator('#contact')).toContainText(`I'm ${site.discord} on Discord`);
+  await expect(page.locator('#contact')).toContainText(`I’m ‘${site.discord}’ on Discord`);
 });
