@@ -11,6 +11,8 @@ oneLine: "Every Final Fantasy XIV reset, forecast and checklist on one page."
 builtWith: TypeScript, Next.js, React, Supabase
 runsOn: The web, desktop and phone
 links:
+  - label: Visit the site
+    url: https://ffxiv-daily-hub.vercel.app/
   - label: See the code
     url: https://github.com/dannygorry/ffxiv-daily-hub
 shots:
