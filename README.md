@@ -7,7 +7,8 @@ My site for development work: an octopus with a project in each arm.
 | To change | Edit |
 |---|---|
 | A project's text, links or pictures | its file in `src/content/projects/` |
-| Email, LinkedIn, Discord, city, job, studies, what you want to build next, your story | `src/data/site.ts` (anything left out doesn't appear) |
+| Your name, job, email, LinkedIn, Discord, city, studies, what you're open to, your story | `src/data/site.ts` (anything left out doesn't appear) |
+| The day job page | `src/pages/experience.astro` |
 | The headline and home page text | `src/pages/index.astro` |
 | Colours and fonts | the top of `src/styles/global.css` |
 
@@ -16,6 +17,7 @@ My site for development work: an octopus with a project in each arm.
 1. Copy a file in `src/content/projects/`. Its file name becomes the address: `my-app.md` is `/projects/my-app/`.
 2. Give it a free arm, from 1 to 6: left, lower left, front left, front right, lower right, right.
 3. Put its pictures in `src/assets/projects/`: 2000 by 1250 for `main` and `second`, square for `detail`. Only `main` is required.
+4. Say where it stands (`status`) and what you did (`role`), and write the same five headings as the others.
 
 `item` in the same file is what falls towards that arm in the hidden game: `card`, `fish`, `book`, `map`, `coin` or `letter`. Without it, you get a letter.
 

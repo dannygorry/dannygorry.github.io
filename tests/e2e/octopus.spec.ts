@@ -31,6 +31,22 @@ test('only one arm is held at a time, and pressing it again puts it down', async
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+test('the keyboard alone can pick an arm, open it and put it down', async ({ page }) => {
+  await page.goto('/');
+  const label = page.getByRole('button', { name: first.label });
+  await label.focus();
+  await page.keyboard.press('Enter');
+  await expect(label).toHaveAttribute('aria-pressed', 'true');
+  const open = page.getByRole('link', { name: 'Open project' });
+  await open.focus();
+  await expect(open).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Put it down' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(label).toBeFocused();
+  await expect(label).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('the free arm leads to contact', async ({ page }) => {
   test.skip(!armIsFree, 'every arm is holding a project');
   await page.goto('/');

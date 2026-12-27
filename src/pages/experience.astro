@@ -1,0 +1,94 @@
+---
+import ContactBand from '../components/ContactBand.astro';
+import Reach from '../components/Reach.astro';
+import Story from '../components/Story.astro';
+import { site } from '../data/site';
+import Base from '../layouts/Base.astro';
+import { ways } from '../lib/ways';
+
+const summary = 'I lead testing for a luxury online shop: the test cases, the automation, and AI tools that take on the repetitive parts.';
+const facts: [string, string][] = [
+  ['Role', site.job],
+  ['Since', '2023'],
+  ['Where', 'Remote, from London'],
+  ['Works with', 'Selenium, C#, BrowserStack and Claude Code'],
+  ['Before that', 'Software engineer'],
+];
+const steps = [
+  ['2023', 'Joined as a QA engineer'],
+  ['QA lead', 'Within a year'],
+  ['1,100+', 'Test cases to look after'],
+];
+---
+
+<Base title={`The day job | ${site.person}, ${site.job}`} description={summary}>
+  <main id="main">
+    <Story name="The day job" summary={summary} facts={facts}>
+      <Fragment slot="actions">
+        <a class="button" href={ways[0].url}>{ways[0].label}</a>
+        <a class="tap" href="/#work">See my own projects</a>
+      </Fragment>
+
+      <Reach slot="picture">
+        <dl class="steps dark">
+          {steps.map(([big, small]) => <div><dt>{big}</dt><dd>{small}</dd></div>)}
+        </dl>
+      </Reach>
+
+      <h2>How I got here</h2>
+      <p>
+        I was a software engineer first, building features and taking part in code reviews. I joined this team as a QA
+        engineer in 2023 and was running QA within a year.
+      </p>
+
+      <h2>What I look after</h2>
+      <p>
+        More than 1,100 test cases, and the standards and templates the team writes them to. That’s the full set, not a
+        count of automated tests. I also review junior testers’ code and test cases.
+      </p>
+      <p>
+        Before a release, I work with the developers and the product team to agree what “done” means and where the risks
+        are.
+      </p>
+
+      <h2>Automation from scratch</h2>
+      <p>
+        I designed and built the automated tests with Selenium and C#. They took over regression checks, the ones that
+        make sure everything that used to work still does, which had been done by hand.
+      </p>
+
+      <h2>AI for the dull parts</h2>
+      <p>
+        I built two agents with Claude Code. One reviews code before it’s submitted, and the other turns requirements
+        into test cases. I also made a tool that cleans up suppliers’ product files, fixing broken characters and
+        formatting.
+      </p>
+
+      <h2>What you won’t see here</h2>
+      <p>
+        The code and screens belong to my employer, so there aren’t any. My own projects are the place to see how I work:
+        each one says how it’s tested and what still needs doing.
+      </p>
+    </Story>
+  </main>
+  <ContactBand />
+</Base>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 40px 48px;
+    padding: clamp(72px, 9vw, 150px) 15%;
+  }
+
+  dt {
+    font: 800 clamp(48px, 5.4vw, 88px) / 0.9 var(--display);
+    letter-spacing: -0.02em;
+  }
+
+  .steps dd {
+    margin-top: 10px;
+    font-size: 20px;
+  }
+</style>

@@ -17,11 +17,13 @@ export const projects = readdirSync(folder)
       label: field('label'),
       arm: Number(field('arm')),
       order: Number(field('order')),
+      role: field('role'),
+      status: field('status'),
       links: [...text.matchAll(/^ +url: *(\S+)$/gm)].map((match) => match[1]),
       morePictures: /^ +(second|detail):/m.test(text),
     };
   })
   .sort((a, b) => a.order - b.order);
 
-export const paths = ['/', ...projects.map((project) => `/projects/${project.slug}/`)];
+export const paths = ['/', '/experience/', ...projects.map((project) => `/projects/${project.slug}/`)];
 export const armIsFree = projects.length < 6;

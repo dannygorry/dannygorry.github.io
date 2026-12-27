@@ -1,21 +1,15 @@
 ---
 import { site } from '../data/site';
+import { ways } from '../lib/ways';
 
-const email = site.email && { label: 'Email me', url: `mailto:${site.email}` };
-const others = [
-  { label: 'GitHub', url: site.github },
-  site.linkedin && { label: 'LinkedIn', url: site.linkedin },
-].filter((link) => Boolean(link)) as { label: string; url: string }[];
-
-// Without an email address, GitHub takes the main button.
-const [main, ...rest] = email ? [email, ...others] : others;
+const [main, ...rest] = ways;
 ---
 
 <footer id="contact" class="violet">
   <div class="wrap band">
     <div class="ask">
       <h2 class="huge">I have an arm free</h2>
-      <p>Write to me about a project, a bug or a job.</p>
+      <p>Write to me about a job, a project or a bug.</p>
     </div>
     <div class="ways">
       <a class="button" href={main.url}>{main.label}</a>

@@ -16,6 +16,30 @@ test('contact links are exactly the ones filled in', async ({ page }) => {
   expect(links).toEqual(filledIn);
 });
 
+test('who I am, and how to reach me, come first', async ({ page }) => {
+  await page.goto('/');
+  const start = page.locator('[data-view="start"]');
+  for (const detail of [site.person, site.job, site.city!]) await expect(start).toContainText(detail);
+  await expect(start.getByText(site.person)).toBeInViewport();
+  const links = await start.locator('a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+  expect(links).toEqual([site.email && `mailto:${site.email}`, site.github, site.linkedin].filter(Boolean));
+});
+
+test('the day job comes before the projects, and leads to its own page', async ({ page }) => {
+  await page.goto('/');
+  const order = await page.locator('main > section').evaluateAll((all) => all.map((section) => section.id));
+  expect(order.indexOf('experience')).toBe(1);
+  const band = page.locator('#experience');
+  for (const { name, text } of site.atWork) {
+    await expect(band.getByRole('heading', { name })).toBeVisible();
+    await expect(band).toContainText(text);
+  }
+  await band.getByRole('link').click();
+  await expect(page).toHaveURL(/\/experience\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('main')).toContainText(site.job);
+});
+
 test('the Discord username is shown as text to copy', async ({ page }) => {
   test.skip(!site.discord, 'no Discord username filled in');
   await page.goto('/');

@@ -23,7 +23,10 @@ const projects = defineCollection({
       oneLine: z.string(),
       builtWith: z.string(),
       runsOn: z.string(),
-      status: z.string().optional(),
+      /** Live, in beta, in progress or coming soon. */
+      status: z.string(),
+      /** What you did on it. */
+      role: z.string(),
       links: z.array(z.object({ label: z.string(), url: z.url() })),
       shots: z.object({ main: shot, second: shot.optional(), detail: shot.optional() }),
     });

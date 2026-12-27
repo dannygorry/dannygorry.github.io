@@ -8,6 +8,7 @@ import { site } from '../data/site';
 import Base from '../layouts/Base.astro';
 import { fillArms } from '../lib/arms';
 import { inOrder } from '../lib/projects';
+import { ways } from '../lib/ways';
 
 const projects = inOrder((await getCollection('projects')).map((entry) => ({ slug: entry.id, ...entry.data })));
 const featured = projects.filter((project) => project.featured);
@@ -22,7 +23,7 @@ const views = arms.map((arm) => {
         arm: arm.arm,
         name: 'Free arm',
         kind: 'Could be yours',
-        text: 'Nothing in this one yet. Write to me about a project, a bug or a job.',
+        text: 'Nothing in this one yet. Write to me about a job, a project or a bug.',
         url: '#contact',
         action: 'Get in touch',
       };
@@ -34,7 +35,7 @@ const nameOf = (slug: string) => {
   return project.name;
 };
 
-const intro = 'I build phone apps, websites and tools for games, usually several at once.';
+const intro = 'I lead QA and build test automation, practical AI tools and apps.';
 const facts = [
   ['Based in', site.city],
   ['Day job', site.job],
@@ -45,13 +46,19 @@ const facts = [
 ].filter((fact): fact is [string, string] => Boolean(fact[1]));
 ---
 
-<Base title={`${site.name} | Apps, websites and tools for games`} description={intro}>
+<Base title={`${site.person} | ${site.job}`} description={`${site.person}, ${site.job}. ${intro}`}>
   <main id="main">
     <section class="wrap hero">
       <div class="panel" data-panel aria-live="polite">
         <div class="view start" data-view="start">
+          <p class="who">
+            <strong>{site.person} — {site.job}</strong>{site.city && <span>{site.city}</span>}
+          </p>
           <h1>One developer, eight arms</h1>
-          <p>{intro} <span data-pick hidden>Pick one to see what it is.</span></p>
+          <p>{intro} <span data-pick hidden>Pick an arm to see what it’s holding.</span></p>
+          <div class="actions">
+            {ways.map((way, i) => <a class={i === 0 ? 'button' : 'tap'} href={way.url}>{way.label}</a>)}
+          </div>
         </div>
         {
           views.map((view) => (
@@ -89,6 +96,19 @@ const facts = [
         </div>
       </div>
       <Octopus arms={arms} />
+    </section>
+
+    <section id="experience" class="paper">
+      <div class="wrap band-text">
+        <h2 class="title">By day, I break things</h2>
+        <p class="opening">
+          I lead testing for a luxury online shop. I joined in 2023 as a QA engineer and was running QA within a year.
+        </p>
+        <div class="offers">
+          {site.atWork.map(({ name, text }) => <article><h3>{name}</h3><p>{text}</p></article>)}
+        </div>
+        <a class="button" href="/experience/">More about the day job</a>
+      </div>
     </section>
 
     <section id="work" class="dark">
@@ -132,7 +152,7 @@ const facts = [
     <section id="about" class="wrap about">
       <div class="me">
         <h2 class="title">Two arms, actually</h2>
-        <p>I make phone apps, websites and tools for the games I play.</p>
+        <p>In my own time I make phone apps, websites and tools for the games I play.</p>
         {site.story?.map((paragraph) => <p>{paragraph}</p>)}
       </div>
       <dl class="facts">
@@ -142,8 +162,8 @@ const facts = [
 
     {
       site.services && (
-        <section id="services">
-          <div class="wrap services">
+        <section id="services" class="paper">
+          <div class="wrap band-text">
             <h2 class="title">What I can do for you</h2>
             <div class="offers">
               {site.services.map(({ name, text, seen }) => (
@@ -235,6 +255,14 @@ const facts = [
     font-size: 22px;
   }
 
+  .who {
+    font-size: 20px;
+  }
+
+  .who span {
+    display: block;
+  }
+
   .drop {
     padding: 0;
     border: 0;
@@ -258,6 +286,18 @@ const facts = [
 
     .panel {
       align-items: start;
+    }
+
+    .start {
+      gap: 18px;
+    }
+
+    .who span {
+      display: inline;
+    }
+
+    .who span::before {
+      content: ', ';
     }
 
     /* Two lines on a phone */
@@ -356,12 +396,22 @@ const facts = [
     flex: 1 1 260px;
   }
 
-  #services {
+  .paper {
     background: var(--paper);
   }
 
-  .services {
+  .band-text {
     padding-block: 96px;
+  }
+
+  .opening {
+    max-width: 31em;
+    margin-top: 22px;
+    font-size: 22px;
+  }
+
+  .offers + .button {
+    margin-top: 44px;
   }
 
   .offers {
