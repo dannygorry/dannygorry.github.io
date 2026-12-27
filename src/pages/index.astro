@@ -31,7 +31,9 @@ const views = arms.map((arm) => {
 const intro = 'I build phone apps, websites and tools for games, usually several at once.';
 const facts = [
   ['Based in', site.city],
-  ['Works with', 'TypeScript, Python and Lua'],
+  ['Day job', site.job],
+  ['Works with', 'TypeScript, Python, C# and Lua'],
+  ['Studied', site.studied],
   ['Next up', site.next],
   ['Open to', site.openTo],
 ].filter((fact): fact is [string, string] => Boolean(fact[1]));
@@ -124,7 +126,8 @@ const facts = [
     <section id="about" class="wrap about">
       <div class="me">
         <h2 class="title">Two arms, actually</h2>
-        <p>I make phone apps, websites and tools for the games I play.{site.story && ` ${site.story}`}</p>
+        <p>I make phone apps, websites and tools for the games I play.</p>
+        {site.story?.map((paragraph) => <p>{paragraph}</p>)}
       </div>
       <dl class="facts">
         {facts.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}

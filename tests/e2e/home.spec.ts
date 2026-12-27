@@ -26,5 +26,5 @@ test('the About section shows every detail filled in', async ({ page }) => {
   await page.goto('/');
   const about = page.locator('#about');
   await expect(about.getByRole('heading')).toBeVisible();
-  for (const detail of [site.city, site.openTo, site.next, site.story]) if (detail) await expect(about).toContainText(detail);
+  for (const detail of [site.city, site.job, site.studied, site.openTo, site.next, ...(site.story ?? [])]) if (detail) await expect(about).toContainText(detail);
 });
