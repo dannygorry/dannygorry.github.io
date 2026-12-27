@@ -24,6 +24,7 @@ export const site: Site = {
   city: 'London',
   job: 'QA lead and automation engineer',
   studied: 'Software engineering, University of Bedfordshire',
+  openTo: 'Freelance work',
   next: 'Apps and tools written in Rust',
   story: [
     'By day I lead testing for a luxury online shop. I joined in 2023 as a QA engineer and was running QA within a year. I look after more than 1,100 test cases, built the automated tests from scratch, and make AI agents that review code and write new tests.',
