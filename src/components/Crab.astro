@@ -1,0 +1,98 @@
+---
+// Rust's unofficial mascot is a crab. This one is just passing.
+---
+
+<div class="path" aria-hidden="true">
+  <svg class="crab" viewBox="0 0 96 56" data-crab data-away>
+    <g class="legs">
+      {[0, 1, 2].map((i) => <path class="leg" style={`--i: ${i}`} d={`M${34 - i * 5} ${38 + i} q-10 -4 -${13 + i * 2} ${15 - i}`} />)}
+      {[0, 1, 2].map((i) => <path class="leg" style={`--i: ${i + 1.5}`} d={`M${62 + i * 5} ${38 + i} q10 -4 ${13 + i * 2} ${15 - i}`} />)}
+    </g>
+    <path class="arm" d="M27 32Q15 31 14 21M69 32q12-1 13-11" />
+    <path class="claw" d="M15 23Q3 20 6 7q4 6 8 6 1-6 7-8 4 13-6 18z" />
+    <path class="claw" d="M81 23q12-3 9-16-4 6-8 6-1-6-7-8-4 13 6 18z" />
+    <path class="stalk" d="M41 22v-9M55 22v-9" />
+    <path class="shell" d="M22 36q3-17 26-17t26 17q-6 12-26 12T22 36z" />
+    <path class="shine" d="M31 29q6-5 15-5" />
+    <circle class="eye" cx="41" cy="11" r="5" />
+    <circle class="eye" cx="55" cy="11" r="5" />
+    <path class="pupil" d="M38.500 11h5M52.500 11h5" />
+    <path class="mouth" d="M43 39h10" />
+  </svg>
+</div>
+
+<style>
+  .path {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 100%;
+    height: 46px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .crab {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 60px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: auto;
+  }
+
+  .crab[data-away] {
+    display: none;
+  }
+
+  .shell,
+  .claw {
+    fill: #7a62cf;
+  }
+
+  .leg,
+  .arm {
+    stroke-width: 4;
+    stroke: #46378a;
+  }
+
+  .shine {
+    stroke: var(--lilac);
+  }
+
+  .eye {
+    fill: var(--paper);
+  }
+
+  .pupil {
+    stroke-width: 3.4;
+  }
+
+  .crab[data-walking] .leg {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: step 0.34s calc(var(--i) * -0.11s) infinite alternate ease-in-out;
+  }
+
+  .crab[data-walking] {
+    animation: bob 0.17s infinite alternate ease-in-out;
+  }
+
+  @keyframes step {
+    from {
+      transform: rotate(-14deg);
+    }
+    to {
+      transform: rotate(14deg) translateY(-3px);
+    }
+  }
+
+  @keyframes bob {
+    to {
+      margin-bottom: 1.5px;
+    }
+  }
+</style>

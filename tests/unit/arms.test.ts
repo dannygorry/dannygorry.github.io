@@ -4,7 +4,7 @@ import { armNumber, fillArms } from '../../src/lib/arms';
 test('fills five arms and leaves the sixth free', () => {
   const arms = fillArms([1, 2, 3, 4, 5].map((n) => ({ slug: `p${n}`, label: `P${n}`, arm: n })));
   expect(arms).toHaveLength(6);
-  expect(arms[5]).toEqual({ arm: 6, x: 84, y: 19, kind: 'free', label: 'Free arm' });
+  expect(arms[5]).toEqual({ arm: 6, x: 84, y: 19, kind: 'free', label: 'Free arm', item: 'letter' });
   expect(arms[0]).toMatchObject({ kind: 'project', slug: 'p1', x: 16, y: 19 });
 });
 

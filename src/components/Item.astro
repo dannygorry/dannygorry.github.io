@@ -1,0 +1,114 @@
+---
+import type { ItemName } from '../lib/items';
+
+type Props = { name: ItemName };
+const { name } = Astro.props;
+---
+
+<svg class="item" viewBox="0 0 64 64" aria-hidden="true">
+  {
+    name === 'card' && (
+      <g transform="rotate(-7 32 32)">
+        <path class="paper" d="M9 14h46v36H9z" />
+        <path class="violet" d="M9 14h46v8H9z" />
+        <path d="M15 30h19M15 36h15M15 42h18" />
+        <path d="M46 28v16M42 28v4q0 3 4 3t4-3v-4" />
+      </g>
+    )
+  }
+  {
+    name === 'fish' && (
+      <g transform="rotate(-14 32 32)">
+        <path class="violet" d="M44 32 58 21q-3 11 0 22z" />
+        <path class="lilac" d="M5 33q13-17 30-13 8 2 12 12-5 11-13 13-17 3-29-12z" />
+        <path class="violet" d="M24 20q4-8 14-7-3 3-3 7z" />
+        <path d="M21 24q5 8 0 17M29 29q3 3 0 6M36 27q4 5 0 9" />
+        <circle class="dot" cx="13.500" cy="30" r="1.900" />
+      </g>
+    )
+  }
+  {
+    name === 'book' && (
+      <g transform="rotate(6 32 32)">
+        <path class="paper" d="M17 46h35v8H17q-5 0-5-4t5-4z" />
+        <path class="violet" d="M17 9h35v37H17q-5 0-5 4V14q0-5 5-5z" />
+        <path class="pale" d="M20 9v37" />
+        <path class="lilac" d="m36 18 8 9-8 9-8-9z" />
+      </g>
+    )
+  }
+  {
+    name === 'map' && (
+      <g>
+        <path class="paper" d="m7 17 16-6 18 6 16-6v36l-16 6-18-6-16 6z" />
+        <path class="lilac" d="m23 11 18 6v36l-18-6z" />
+        <path class="dash" d="M13 42q6-13 16-9t13-9" />
+        <path class="mark" d="m44 18 8 8m0-8-8 8" />
+      </g>
+    )
+  }
+  {
+    name === 'coin' && (
+      <g>
+        <ellipse class="violet" cx="35" cy="33" rx="22" ry="23" />
+        <ellipse class="lilac" cx="29" cy="32" rx="22" ry="23" />
+        <ellipse cx="29" cy="32" rx="15.500" ry="16.500" />
+        <path class="paper" d="m29 21 7 11-7 11-7-11z" />
+      </g>
+    )
+  }
+  {
+    name === 'letter' && (
+      <g transform="rotate(8 32 32)">
+        <path class="paper" d="M8 16h48v33H8z" />
+        <path d="m8 49 18-17M56 49 38 32" />
+        <path class="paper" d="m8 16 24 20 24-20z" />
+        <circle class="violet" cx="32" cy="35" r="6" />
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .item {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .paper {
+    fill: var(--paper);
+  }
+
+  .lilac {
+    fill: var(--lilac);
+  }
+
+  .violet {
+    fill: #7a62cf;
+  }
+
+  .dot {
+    fill: var(--ink);
+    stroke: none;
+  }
+
+  .pale {
+    stroke: var(--lilac);
+  }
+
+  .dash {
+    stroke-dasharray: 4 5;
+  }
+
+  .mark {
+    stroke: var(--violet);
+    stroke-width: 3.6;
+  }
+</style>

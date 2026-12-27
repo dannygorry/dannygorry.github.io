@@ -2,16 +2,28 @@
 import { Image } from 'astro:assets';
 import octopus from '../assets/octopus/octopus.webp';
 import type { Arm } from '../lib/arms';
+import type { ItemName } from '../lib/items';
+import { curlAt } from '../lib/mesh';
+import Item from './Item.astro';
 
-type Props = { arms: Arm[] };
-const { arms } = Astro.props;
+type Props = {
+  /** The arms people can pick, or none for an octopus that's only a picture. */
+  arms?: Arm[];
+  alt?: string;
+  /** Arms that are up from the start. */
+  lifted?: number[];
+  /** Something one of the arms is holding. */
+  carrying?: { arm: number; item: ItemName };
+};
+const { arms = [], lifted = [], carrying, ...props } = Astro.props;
+const place = (arm: number) => `left: ${(curlAt(arm).x * 100).toFixed(1)}%; top: ${(curlAt(arm).y * 100).toFixed(1)}%`;
 const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
 const free = arms.filter((arm) => arm.kind === 'free').length;
 const holding = arms.length - free;
-const alt = `An octopus holding ${words[holding]} project${holding === 1 ? '' : 's'}${free ? `, with ${words[free]} arm${free === 1 ? '' : 's'} free` : ''}`;
+const alt = props.alt ?? `An octopus holding ${words[holding]} project${holding === 1 ? '' : 's'}${free ? `, with ${words[free]} arm${free === 1 ? '' : 's'} free` : ''}`;
 ---
 
-<div class="stage" data-stage>
+<div class="stage" data-stage data-lifted={lifted.join(' ')}>
   <Image
     src={octopus}
     alt={alt}
@@ -29,9 +41,26 @@ const alt = `An octopus holding ${words[holding]} project${holding === 1 ? '' : 
       </button>
     ))
   }
+  {carrying && <div class="thing" style={place(carrying.arm)} data-carried={carrying.arm}><Item name={carrying.item} /></div>}
+  {
+    // The hidden game: a ring in each arm's curl, and what falls towards it.
+    arms.map((arm) => (
+      <>
+        <span class="spot" style={place(arm.arm)} data-spot={arm.arm} aria-hidden="true">
+          {arm.arm}
+        </span>
+        <template data-item={arm.arm}>
+          <div class="thing">
+            <Item name={arm.item} />
+          </div>
+        </template>
+      </>
+    ))
+  }
 </div>
 
 <script>
+  import { startMoods } from '../scripts/moods';
   import { startOctopus } from '../scripts/octopus';
   import { startTentacles } from '../scripts/tentacles';
 
@@ -39,7 +68,7 @@ const alt = `An octopus holding ${words[holding]} project${holding === 1 ? '' : 
   const panel = document.querySelector<HTMLElement>('[data-panel]');
   const picture = stage?.querySelector<HTMLImageElement>('[data-picture]');
   const canvas = stage?.querySelector<HTMLCanvasElement>('[data-canvas]');
-  if (stage && panel) startOctopus(stage, panel);
+  if (stage && panel) startMoods(startOctopus(stage, panel));
   if (stage && picture && canvas) startTentacles(stage, picture, canvas);
 </script>
 
@@ -49,6 +78,14 @@ const alt = `An octopus holding ${words[holding]} project${holding === 1 ? '' : 
     flex: 1.75 1 340px;
     min-width: 0;
     aspect-ratio: 1000 / 900;
+    /* Holding down does something here, so it shouldn't select or save the picture. */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .stage[data-playing] {
+    touch-action: none;
   }
 
   /* The position is repeated in tentacles.ts, which draws over the picture. */
@@ -107,5 +144,47 @@ const alt = `An octopus holding ${words[holding]} project${holding === 1 ? '' : 
 
   button:focus-visible {
     outline-color: var(--ink);
+  }
+
+  .thing {
+    position: absolute;
+    width: clamp(34px, 9.5%, 68px);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .spot {
+    position: absolute;
+    display: none;
+    place-items: center;
+    width: clamp(40px, 11%, 78px);
+    aspect-ratio: 1;
+    border: 2px solid var(--violet);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--ink);
+    font: 700 clamp(17px, 1.9vw, 24px) / 1 var(--display);
+    pointer-events: none;
+    transition: background 0.12s;
+  }
+
+  .stage[data-playing] .spot {
+    display: grid;
+  }
+
+  .spot[data-up] {
+    background: rgb(203 189 248 / 0.75);
+  }
+
+  .spot[data-missed] {
+    border-color: var(--ink);
+    background: var(--ink);
+  }
+
+  /* Numbers are for keyboards */
+  @media (hover: none) {
+    .spot {
+      font-size: 0;
+    }
   }
 </style>

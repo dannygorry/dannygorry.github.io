@@ -1,0 +1,16 @@
+[package]
+name = "arms-full"
+version = "1.0.0"
+edition = "2024"
+description = "The rules of the game hidden on gordox's site"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

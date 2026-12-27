@@ -2,6 +2,7 @@
 name: Codex
 label: Codex
 arm: 2
+item: book
 order: 3
 featured: false
 kind: Phone app

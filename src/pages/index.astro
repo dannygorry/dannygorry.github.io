@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import ContactBand from '../components/ContactBand.astro';
+import Crab from '../components/Crab.astro';
 import Octopus from '../components/Octopus.astro';
 import { site } from '../data/site';
 import Base from '../layouts/Base.astro';
@@ -61,11 +62,29 @@ const facts = [
             </div>
           ))
         }
+        <div class="view" data-view="game" data-off>
+          <h1 class="game" tabindex="-1">Arms Full</h1>
+          <div class="part" data-part="ask">
+            <p class="kind">You found the game</p>
+            <p>Tap an arm just as something reaches it. Drop three and it's over.</p>
+            <p class="kind" data-best hidden></p>
+          </div>
+          <div class="part" data-part="play" hidden>
+            <p aria-live="off"><strong class="score" data-score>0</strong> caught</p>
+            <p aria-live="off" data-drops></p>
+          </div>
+          <p class="kind" data-part="over" data-result hidden></p>
+          <div class="actions">
+            <button type="button" class="button" data-play>Play</button>
+            <button type="button" class="drop tap" data-leave>Leave it alone</button>
+          </div>
+        </div>
       </div>
       <Octopus arms={arms} />
     </section>
 
     <section id="work" class="dark">
+      <Crab />
       <div class="wrap work">
         <h2 class="title">What I'm holding on to</h2>
         <div class="row featured">
@@ -152,7 +171,8 @@ const facts = [
     max-width: 24em;
   }
 
-  .view h2 {
+  .view h2,
+  .view .game {
     font-size: clamp(64px, 8vw, 116px);
     line-height: 0.82;
     letter-spacing: -0.025em;
@@ -160,6 +180,16 @@ const facts = [
 
   .view .kind {
     font-weight: 600;
+  }
+
+  .part {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .score {
+    font: 800 64px/1 var(--display);
   }
 
   .view .actions {
@@ -205,6 +235,10 @@ const facts = [
   .title {
     font-size: clamp(52px, 6.4vw, 94px);
     line-height: 0.85;
+  }
+
+  #work {
+    position: relative;
   }
 
   .work {

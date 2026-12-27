@@ -1,5 +1,5 @@
-import { ART, mesh } from '../lib/mesh';
-import type { ArmChange } from './octopus';
+import { ART, curlAt, mesh, swing } from '../lib/mesh';
+import type { Point, PoseChange } from './pose';
 
 /** How far the canvas spills past the stage on each side, so a raised arm is never cut off. */
 const SPILL = 0.03;
@@ -9,7 +9,7 @@ in vec2 point;
 in vec2 where; // which arm, how far along it
 uniform vec2 pivots[9];
 uniform float grip[9];
-uniform float time, life, size;
+uniform float time, life, size, press;
 uniform vec4 place;
 out vec2 source;
 out float held;
@@ -24,10 +24,10 @@ void main() {
   vec2 p = pivots[i] + vec2(d.x * cos(angle) - d.y * sin(angle), d.x * sin(angle) + d.y * cos(angle));
   // The head breathes.
   float head = i == 0 ? 1. - smoothstep(60., 480., point.y) : 0.;
-  float breath = life * head * sin(time * .8);
+  float breath = head * (life * sin(time * .8) - press * 7.);
   p += vec2((point.x - 626.) * .007, -4.) * breath;
   source = point;
-  held = grip[i] * smoothstep(0., .3, s);
+  held = min(grip[i], 1.) * smoothstep(0., .3, s);
   vec2 at = place.xy + p / size * place.zw;
   gl_Position = vec4(at.x * 2. - 1., 1. - at.y * 2., 0., 1.);
 }`;
@@ -123,13 +123,14 @@ function build(gl: WebGL2RenderingContext, picture: HTMLImageElement) {
   gl.uniform1f(uniform('size'), size);
   gl.uniform2fv(uniform('pivots'), mesh.pivots.flat());
   gl.uniform4f(uniform('place'), (ART.left + SPILL) / spread, (ART.top + SPILL) / spread, ART.width / spread, ART.height / spread);
-  const at = { time: uniform('time'), life: uniform('life'), grip: uniform('grip'), gaze: uniform('gaze'), blink: uniform('blink'), width: uniform('width') };
+  const at = { time: uniform('time'), life: uniform('life'), press: uniform('press'), grip: uniform('grip'), gaze: uniform('gaze'), blink: uniform('blink'), width: uniform('width') };
 
-  return (pose: { time: number; life: number; grip: Float32Array; gaze: number[]; blink: number }) => {
+  return (pose: { time: number; life: number; press: number; grip: Float32Array; gaze: number[]; blink: number }) => {
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(at.time, pose.time);
     gl.uniform1f(at.life, pose.life);
+    gl.uniform1f(at.press, pose.press);
     gl.uniform1fv(at.grip, pose.grip);
     gl.uniform2f(at.gaze, pose.gaze[0], pose.gaze[1]);
     gl.uniform1f(at.blink, pose.blink);
@@ -159,16 +160,31 @@ export async function startTentacles(stage: HTMLElement, picture: HTMLImageEleme
   const grip = new Float32Array(9);
   const gaze = [0, 0];
   let aim = [0, 0];
-  let held: number | null = null;
+  let lifted = new Set((stage.dataset.lifted ?? '').split(' ').filter(Boolean).map(Number));
+  let watching = false;
+  let asleep = false;
+  let quick = false;
+  const lid = { now: 0, aim: 0 };
+  let press = 0;
   let onScreen = true;
   let time = 0;
   let last = 0;
   let frame = 0;
 
+  const carried = stage.querySelector<HTMLElement>('[data-carried]');
+  const lift = (arm: number) => (lifted.has(arm) ? (quick ? 1.5 : 1) : 0);
+
   const draw = () => {
     if (!paint) return;
     const still = calm.matches;
-    paint({ time, life: still ? 0 : 1, grip, gaze: still ? [0, 0] : gaze, blink: still ? 0 : blinkAt(time) });
+    const life = still ? 0 : 1;
+    paint({ time, life, press, grip, gaze: still ? [0, 0] : gaze, blink: Math.max(lid.now, still ? 0 : blinkAt(time)) });
+    if (carried) {
+      const arm = Number(carried.dataset.carried);
+      const at = curlAt(arm, swing(arm, 0.9, time, life, grip[arm]));
+      carried.style.left = `${at.x * 100}%`;
+      carried.style.top = `${at.y * 100}%`;
+    }
   };
 
   const tick = (now: number) => {
@@ -176,11 +192,15 @@ export async function startTentacles(stage: HTMLElement, picture: HTMLImageEleme
     if (!paint || calm.matches) return update();
     const step = Math.min(0.05, (now - last) / 1000);
     last = now;
-    time += step;
+    // Everything slows down in its sleep.
+    time += step * (asleep ? 0.5 : 1);
     const ease = 1 - Math.exp(-step * 7);
-    for (let arm = 1; arm < grip.length; arm++) grip[arm] += ((arm === held ? 1 : 0) - grip[arm]) * ease;
+    const armEase = 1 - Math.exp(-step * (quick ? 20 : 7));
+    for (let arm = 1; arm < grip.length; arm++) grip[arm] += (lift(arm) - grip[arm]) * armEase;
     gaze[0] += (aim[0] - gaze[0]) * ease;
     gaze[1] += (aim[1] - gaze[1]) * ease;
+    lid.now += (lid.aim - lid.now) * (1 - Math.exp(-step * (asleep ? 1.4 : 9)));
+    press *= Math.exp(-step * 8);
     draw();
     frame = requestAnimationFrame(tick);
   };
@@ -190,7 +210,9 @@ export async function startTentacles(stage: HTMLElement, picture: HTMLImageEleme
     cancelAnimationFrame(frame);
     if (!paint) return;
     if (calm.matches) {
-      for (let arm = 1; arm < grip.length; arm++) grip[arm] = arm === held ? 1 : 0;
+      for (let arm = 1; arm < grip.length; arm++) grip[arm] = lift(arm);
+      lid.now = lid.aim;
+      press = 0;
       draw();
     } else if (onScreen && !document.hidden) {
       last = performance.now();
@@ -198,7 +220,7 @@ export async function startTentacles(stage: HTMLElement, picture: HTMLImageEleme
     }
   };
 
-  const lookAt = (x: number, y: number) => {
+  const lookAt = ({ x, y }: Point) => {
     const box = stage.getBoundingClientRect();
     const dx = (x - box.left) / box.width - 0.5;
     const dy = (y - box.top) / box.height - 0.3;
@@ -213,12 +235,19 @@ export async function startTentacles(stage: HTMLElement, picture: HTMLImageEleme
     draw();
   };
 
-  addEventListener('pointermove', (event) => event.pointerType === 'mouse' && lookAt(event.clientX, event.clientY), { passive: true });
-  stage.addEventListener('arm:change', (event) => {
-    held = (event as ArmChange).detail.arm;
-    const label = held && stage.querySelector(`[data-arm="${held}"]`)?.getBoundingClientRect();
-    if (label) lookAt(label.left + label.width / 2, label.top + label.height / 2);
-    else aim = [0, 0];
+  addEventListener('pointermove', (event) => event.pointerType === 'mouse' && !watching && lookAt({ x: event.clientX, y: event.clientY }), { passive: true });
+  stage.addEventListener('octopus:pose', (event) => {
+    const change = (event as PoseChange).detail;
+    if (change.lifted) lifted = new Set(change.lifted);
+    if (change.lid !== undefined) lid.aim = change.lid;
+    if (change.asleep !== undefined) asleep = change.asleep;
+    if (change.quick !== undefined) quick = change.quick;
+    if (change.poke) press = 1;
+    if (change.look !== undefined) {
+      watching = change.look !== null;
+      if (change.look) lookAt(change.look);
+      else aim = [0, 0];
+    }
     update();
   });
   calm.addEventListener('change', update);

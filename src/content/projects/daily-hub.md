@@ -2,6 +2,7 @@
 name: FFXIV Daily Hub
 label: Daily Hub
 arm: 3
+item: fish
 order: 2
 featured: true
 kind: Web app

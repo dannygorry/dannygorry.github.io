@@ -1,10 +1,11 @@
 import { z } from 'astro/zod';
+import type { ItemName } from './items';
 
 const RANGE = 'Arms go from 1 to 6: the octopus holds six projects at most';
 export const armNumber = z.number().int(RANGE).min(1, RANGE).max(6, RANGE);
 
-export type ArmInput = { slug: string; label: string; arm: number };
-export type Arm = { arm: number; x: number; y: number } & (
+export type ArmInput = { slug: string; label: string; arm: number; item?: ItemName };
+export type Arm = { arm: number; x: number; y: number; item: ItemName } & (
   | { kind: 'project'; slug: string; label: string }
   | { kind: 'free'; label: 'Free arm' }
 );
@@ -32,7 +33,7 @@ export function fillArms(projects: ArmInput[]): Arm[] {
   return POSITIONS.map((position) => {
     const project = held.get(position.arm);
     return project
-      ? { ...position, kind: 'project', slug: project.slug, label: project.label }
-      : { ...position, kind: 'free', label: 'Free arm' };
+      ? { ...position, kind: 'project', slug: project.slug, label: project.label, item: project.item ?? 'letter' }
+      : { ...position, kind: 'free', label: 'Free arm', item: 'letter' };
   });
 }

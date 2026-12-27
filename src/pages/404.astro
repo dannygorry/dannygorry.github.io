@@ -1,28 +1,40 @@
 ---
-import Base from '../layouts/Base.astro';
+import Octopus from '../components/Octopus.astro';
 import { site } from '../data/site';
+import Base from '../layouts/Base.astro';
 ---
 
 <Base title={`Nothing in this arm | ${site.name}`} description="That page isn't here.">
   <main id="main" class="wrap">
-    <h1 class="huge">Nothing in this arm</h1>
-    <p>That page isn't here. It may have moved, or it never was.</p>
-    <a class="button" href="/#work">Back to all projects</a>
+    <div class="text">
+      <h1 class="huge">Nothing in this arm</h1>
+      <p>That page isn't here. It may have moved, or it never was. There is a fish, if that helps.</p>
+      <a class="button" href="/#work">Back to all projects</a>
+    </div>
+    <Octopus alt="An octopus shrugging, with a fish in one arm" lifted={[1, 6]} carrying={{ arm: 6, item: 'fish' }} />
   </main>
 </Base>
 
 <style>
   main {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px 32px;
+    min-height: 80vh;
+    padding-block: 48px 64px;
+  }
+
+  .text {
+    display: flex;
+    flex: 1 1 320px;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: center;
     gap: 28px;
-    min-height: 80vh;
-    padding-block: 64px;
   }
 
   p {
+    max-width: 24em;
     font-size: 22px;
   }
 </style>

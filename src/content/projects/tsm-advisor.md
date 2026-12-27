@@ -2,6 +2,7 @@
 name: TSM Advisor
 label: TSM Advisor
 arm: 5
+item: coin
 order: 5
 featured: false
 kind: Command-line tool

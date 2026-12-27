@@ -2,6 +2,7 @@
 name: Forkle
 label: Forkle
 arm: 1
+item: card
 order: 1
 featured: true
 kind: Phone app

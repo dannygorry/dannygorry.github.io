@@ -2,6 +2,7 @@
 name: Zone Territory
 label: Zone Territory
 arm: 4
+item: map
 order: 4
 featured: false
 kind: Game addon
