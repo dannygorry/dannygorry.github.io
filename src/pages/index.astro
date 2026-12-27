@@ -28,6 +28,12 @@ const views = arms.map((arm) => {
       };
 });
 
+const nameOf = (slug: string) => {
+  const project = projects.find((p) => p.slug === slug);
+  if (!project) throw new Error(`site.ts: a service names "${slug}", which isn't a project`);
+  return project.name;
+};
+
 const intro = 'I build phone apps, websites and tools for games, usually several at once.';
 const facts = [
   ['Based in', site.city],
@@ -133,6 +139,31 @@ const facts = [
         {facts.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
       </dl>
     </section>
+
+    {
+      site.services && (
+        <section id="services">
+          <div class="wrap services">
+            <h2 class="title">What I can do for you</h2>
+            <div class="offers">
+              {site.services.map(({ name, text, seen }) => (
+                <article>
+                  <h3>{name}</h3>
+                  <p>{text}</p>
+                  {seen && (
+                    <p class="seen">
+                      {seen.map((slug) => (
+                        <a class="tap" href={`/projects/${slug}/`}>{nameOf(slug)}</a>
+                      ))}
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
   </main>
   <ContactBand />
 </Base>
@@ -323,5 +354,45 @@ const facts = [
 
   .about .facts {
     flex: 1 1 260px;
+  }
+
+  #services {
+    background: var(--paper);
+  }
+
+  .services {
+    padding-block: 96px;
+  }
+
+  .offers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 48px 64px;
+    margin-top: 44px;
+  }
+
+  .offers h3 {
+    margin-bottom: 10px;
+    font-size: 24px;
+    line-height: 1.25;
+  }
+
+  .offers p {
+    max-width: 32em;
+  }
+
+  .seen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin-top: 10px;
+  }
+
+  .seen .tap {
+    color: var(--violet);
+  }
+
+  .seen .tap:hover {
+    color: var(--ink);
   }
 </style>

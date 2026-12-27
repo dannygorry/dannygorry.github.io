@@ -28,3 +28,15 @@ test('the About section shows every detail filled in', async ({ page }) => {
   await expect(about.getByRole('heading')).toBeVisible();
   for (const detail of [site.city, site.job, site.studied, site.openTo, site.next, ...(site.story ?? [])]) if (detail) await expect(about).toContainText(detail);
 });
+
+test('what I offer is listed, with links to projects that show it', async ({ page }) => {
+  await page.goto('/');
+  const offers = page.locator('#services article');
+  await expect(offers).toHaveCount(site.services?.length ?? 0);
+  for (const [i, { name, text, seen }] of (site.services ?? []).entries()) {
+    await expect(offers.nth(i).getByRole('heading')).toHaveText(name);
+    await expect(offers.nth(i)).toContainText(text);
+    const links = await offers.nth(i).locator('a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+    expect(links).toEqual((seen ?? []).map((slug) => `/projects/${slug}/`));
+  }
+});
